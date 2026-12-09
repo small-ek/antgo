@@ -5,14 +5,15 @@ import (
 	"crypto/tls"
 	"encoding/base64"
 	"fmt"
-	"github.com/go-resty/resty/v2"
-	"go.uber.org/zap"
 	"net"
 	"net/http"
 	"net/url"
 	"runtime"
 	"sync"
 	"time"
+
+	"github.com/go-resty/resty/v2"
+	"go.uber.org/zap"
 )
 
 // Config 包含 HTTP 客户端的配置选项
@@ -48,26 +49,23 @@ type HttpClient struct {
 
 var (
 	singletonClient *HttpClient
-	once            sync.Once
 )
 
 // New 创建一个新的 HTTP 客户端实例 / NewHttpClient creates a new HTTP client instance
 func New(config *Config) *HttpClient {
-	once.Do(func() {
-		if config == nil {
-			config = DefaultConfig()
-		}
+	if config == nil {
+		config = DefaultConfig()
+	}
 
-		singletonClient = &HttpClient{
-			httpClient:    newRestyClient(config),
-			httpTransport: buildTransport(config),
-			config:        config,
-		}
-		singletonClient.init()
-		if config.ProxyURL != "" && config.ProxyUser != "" && config.ProxyPass != "" {
-			singletonClient = singletonClient.SetProxy(config.ProxyURL, config.ProxyUser, config.ProxyPass)
-		}
-	})
+	singletonClient = &HttpClient{
+		httpClient:    newRestyClient(config),
+		httpTransport: buildTransport(config),
+		config:        config,
+	}
+	singletonClient.init()
+	if config.ProxyURL != "" && config.ProxyUser != "" && config.ProxyPass != "" {
+		singletonClient = singletonClient.SetProxy(config.ProxyURL, config.ProxyUser, config.ProxyPass)
+	}
 	return singletonClient
 }
 
